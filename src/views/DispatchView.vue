@@ -5,7 +5,7 @@ import { useTechnicianStore } from '../stores/technician'
 import { useOrderStore } from '../stores/order'
 import Modal from '../components/Modal.vue'
 import Toast from '../components/Toast.vue'
-import type { QueueItem, Technician, ServiceOrder } from '../types'
+import type { QueueItem, Technician } from '../types'
 import dayjs from 'dayjs'
 
 const queueStore = useQueueStore()
@@ -110,10 +110,22 @@ async function handleConfirmService() {
     selectedQueue.value = null
     callResult.value = null
     toast.value?.success(result.data?.message || '服务已开始')
-    orderStore.fetchOrders()
+    await refreshData()
   } else if (result.error) {
     toast.value?.error(result.error)
   }
+}
+
+function confirmFromCallResult() {
+  if (!callResult.value) return
+  selectedQueue.value = callResult.value.queue
+  handleConfirmService()
+}
+
+async function skipFromCallResult() {
+  if (!callResult.value) return
+  await handleSkip(callResult.value.queue.id)
+  showCallResultModal.value = false
 }
 
 async function handleJoinQueue() {
@@ -490,7 +502,7 @@ onMounted(() => {
               <div class="tech-name-large">{{ callResult.technician.name }}</div>
               <div class="tech-level">{{ callResult.technician.level_name }}</div>
               <div class="tech-price">
-                基础价格：¥{{ callResult.technician.base_price }} · 提成{{ (callResult.technician.commission_rate * 100).toFixed(0) }}%
+                基础价格：¥{{ callResult.technician.base_price }} · 提成{{ ((callResult.technician.commission_rate || 0) * 100).toFixed(0) }}%
               </div>
             </div>
           </div>
@@ -502,13 +514,13 @@ onMounted(() => {
           <button
             v-if="callResult.technician"
             class="btn btn-success btn-lg"
-            @click="handleConfirmService(); selectedQueue = callResult.queue"
+            @click="confirmFromCallResult"
           >
             ✓ 确认上钟
           </button>
           <button
             class="btn btn-warning btn-lg"
-            @click="handleSkip(callResult.queue.id); showCallResultModal = false"
+            @click="skipFromCallResult"
           >
             ⏭ 过号重排
           </button>

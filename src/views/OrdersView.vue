@@ -158,19 +158,13 @@ async function handleExtend() {
   }
 }
 
-function openComplete(order: ServiceOrder) {
-  selectedOrder.value = order
-}
-
-async function handleComplete() {
-  if (!selectedOrder.value) return
-
-  const confirmed = await window.api.app.confirm('完成服务', '确定要结束该服务吗？')
+async function handleComplete(order: ServiceOrder) {
+  const confirmed = await window.api.app.confirm('完成服务', '确定要结束该服务吗？结束后订单将进入待结算状态。')
   if (!confirmed) return
 
-  const result = await orderStore.completeOrder(selectedOrder.value.id)
+  const result = await orderStore.completeOrder(order.id)
   if (result.success) {
-    toast.value?.success('服务已完成')
+    toast.value?.success('服务已完成，订单进入待结算')
   } else if (result.error) {
     toast.value?.error(result.error)
   }
@@ -348,7 +342,7 @@ onMounted(() => {
               <button class="btn btn-success btn-sm" @click="openExtend(order)">
                 续钟
               </button>
-              <button class="btn btn-warning btn-sm" @click="openComplete(order)">
+              <button class="btn btn-warning btn-sm" @click="handleComplete(order)">
                 完成
               </button>
               <button class="btn btn-danger btn-sm" @click="openCancel(order)">

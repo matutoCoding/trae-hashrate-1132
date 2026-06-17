@@ -102,7 +102,7 @@ async function saveConfig() {
         const value = config.value[key]
         const description = item.description
         
-        const result = await window.api.config.save(key, value, description)
+        const result = await window.api.config.save(String(key), value, description)
         if (!result.success) {
           throw new Error(result.error || `保存 ${item.label} 失败`)
         }

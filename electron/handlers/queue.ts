@@ -78,7 +78,7 @@ export async function joinQueue(_event: Electron.IpcMainInvokeEvent, data: {
 }
 
 function findAvailableTechnician(
-  serviceId: number,
+  _serviceId: number,
   levelId?: number,
   preferTechnicianId?: number
 ): any {

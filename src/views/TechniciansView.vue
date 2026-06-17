@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useTechnicianStore } from '../stores/technician'
 import Modal from '../components/Modal.vue'
 import Toast from '../components/Toast.vue'

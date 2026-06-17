@@ -151,7 +151,7 @@ export async function deleteLevel(_event: Electron.IpcMainInvokeEvent, id: numbe
 
 export async function getAvailableTechnicians(
   _event: Electron.IpcMainInvokeEvent,
-  serviceId?: number,
+  _serviceId?: number,
   levelId?: number
 ) {
   try {

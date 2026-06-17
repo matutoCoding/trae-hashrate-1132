@@ -328,23 +328,26 @@ export async function cancelOrder(
 
     const now = dayjs()
     const startTime = dayjs(order.start_time)
+    const endTime = dayjs(order.end_time)
+    const totalDuration = endTime.diff(startTime, 'minute')
+    const totalPrice = order.price
     const minutesElapsed = now.diff(startTime, 'minute')
 
     let actualPrice = 0
     let actualDuration = 0
     let splitOrderId: number | null = null
 
-    if (minutesElapsed > 0 && order.is_merged) {
-      actualDuration = Math.min(minutesElapsed, order.service_duration)
-      const pricePerMinute = order.service_price / order.service_duration
+    if (minutesElapsed > 0) {
+      actualDuration = Math.min(minutesElapsed, totalDuration)
+      const pricePerMinute = totalPrice / totalDuration
       actualPrice = Math.round(pricePerMinute * actualDuration * 100) / 100
 
-      const remainingDuration = order.service_duration - actualDuration
+      const remainingDuration = totalDuration - actualDuration
       const remainingPrice = Math.round(pricePerMinute * remainingDuration * 100) / 100
 
       if (remainingDuration > 0 && remainingPrice > 0) {
         const newStartTime = now.format('YYYY-MM-DD HH:mm:ss')
-        const newEndTime = dayjs(order.end_time).format('YYYY-MM-DD HH:mm:ss')
+        const newEndTime = order.end_time
         const newOrderNo = 'ZD' + now.format('YYYYMMDDHHmmss')
 
         runTransaction(() => {
@@ -388,26 +391,17 @@ export async function cancelOrder(
       } else {
         runExecute(
           `UPDATE service_orders 
-           SET actual_duration = ?, status = 'cancelled', cancel_reason = ?
+           SET actual_duration = ?, status = 'cancelled', cancel_reason = ?,
+               is_merged = 0
            WHERE id = ?`,
           [actualDuration, reason, orderId]
         )
       }
-    } else if (minutesElapsed > 0) {
-      actualDuration = Math.min(minutesElapsed, order.service_duration)
-      const pricePerMinute = order.service_price / order.service_duration
-      actualPrice = Math.round(pricePerMinute * actualDuration * 100) / 100
-
-      runExecute(
-        `UPDATE service_orders 
-         SET actual_duration = ?, price = ?, status = 'cancelled', cancel_reason = ?
-         WHERE id = ?`,
-        [actualDuration, actualPrice, reason, orderId]
-      )
     } else {
       runExecute(
         `UPDATE service_orders 
-         SET status = 'cancelled', cancel_reason = ?, actual_duration = 0, price = 0
+         SET status = 'cancelled', cancel_reason = ?, actual_duration = 0, price = 0,
+             is_merged = 0
          WHERE id = ?`,
         [reason, orderId]
       )

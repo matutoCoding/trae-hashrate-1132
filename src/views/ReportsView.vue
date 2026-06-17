@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import Modal from '../components/Modal.vue'
 import Toast from '../components/Toast.vue'
 import type { DailyReport, TechnicianReport, RevenueTrend } from '../types'
 import dayjs from 'dayjs'

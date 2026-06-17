@@ -279,7 +279,7 @@ onMounted(() => {
               {{ schedule.start_time }} - {{ schedule.end_time }}
             </div>
             <div class="tech-actions">
-              <button class="btn btn-default btn-sm" @click="openEditSchedule(schedule, schedule)">
+              <button class="btn btn-default btn-sm" @click="openEditSchedule({ id: schedule.technician_id, name: schedule.technician_name || '', code: schedule.technician_code || '' }, schedule)">
                 编辑
               </button>
               <button
